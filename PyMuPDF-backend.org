@@ -1,0 +1,48 @@
+This is the wiki page for the [[https://pymupdf.readthedocs.io/en/latest/][PyMuPDF]] backend. It contains all kinds of notes
+about the development and implementation of the backend.
+
+* Introduction
+  The PyMuPDF backend was created by 'reverse engineering' the original epdfinfo
+  server. The original pdf-tools is a huge project with about 30.000 lines of
+  code. The PyMuPDF server currently covers only a fraction of the features
+  provided by the epdfinfo server. Also, because the server has been implemented
+  with only a very limited understanding of the pdf-tools code, the features
+  that have been implemented are probably still full of bugs (although most of
+  the basic functionality seems to work fine).
+
+  I am hoping that with this wiki and the help of some enthusiastic users, the
+  implementation can gradually get completed.
+
+  The main advantage of the pymupdf backend, is that the server is written in
+  python, which makes development and maintenance much easier. Also it uses the
+  [[https://pymupdf.readthedocs.io/en/latest/][very well documented PyMuPDF library]]. Using this library it should not be too
+  difficult to extend the features of pdf-tools for [[https://pymupdf.readthedocs.io/en/latest/][extended annotation support]]
+  (especially line/arrow and ink/freehand annotations), and support for filling
+  in form-fields.
+
+* How pdf-tools works... transaction queues
+  PDF-tools communicates with the server using a so called [[https://www.gnu.org/software/emacs/manual/html_node/elisp/Transaction-Queues.html][transaction queue]]
+  [fn:: The reason for using the transaction queue is not fully understood, any
+  explanation is welcome.]. As can be read from the [[https://www.gnu.org/software/emacs/manual/html_node/elisp/Transaction-Queues.html][tq-enqueue docstring]],
+  =tq-enqueue= send some message to the server and determines the end of the
+  response by matching some given regexp. In PDF-tools these transactions are
+  handled by the =pdf-info-query= function. The messages and the responses can
+  get logged to the =*pdf-info-log*= buffer by setting the variable
+  =pdf-info-log= to =t= (of course you could also wrap the query and the
+  response in the =pdf-info-query= function in a print form).
+
+  On the server side a simple readline function in a while loop is responsible
+  for handling the communication (see vimura.py).
+
+* Debugging
+  For debugging/inspecting the client side (query/response) see the previous section.
+
+  Because the transaction queue is implemented via some filter function, it is
+  not known/understood how to straightforwardly obtain/print the stdout/stderr
+  from the server process in some Emacs buffer [fn:: Any good advice/suggestion
+  for how to achieve this is welcome]. Therefore, the output from the vimura
+  server is/can be logged to log files (see top of the ~vimura.py~ file).
+
+
+  These should be the most relevant things to know to start hacking on the
+  vimura server. Probably more 'documentation' will follow.
